@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Leroy Merlin RPG 0.1</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="game"></div>
+  <div class="topbar">
+    <div class="brand"><span class="brand-mark">LM</span><div><strong>LEROY MERLIN RPG</strong><small>PROJEKT DOM · wersja 0.1</small></div></div>
+    <div class="connection"><i id="connectionDot"></i><span id="connectionText">Łączenie z serwerem…</span></div>
+  </div>
+
+  <aside class="panel profile">
+    <div class="panel-title">TWOJA POSTAĆ</div>
+    <div class="profile-row"><div class="avatar" id="avatar">P</div><div><strong id="playerName">Pracownik</strong><small id="levelText">Poziom 1</small></div></div>
+    <div class="xp-track"><div id="xpFill"></div></div>
+    <small id="xpText">0 EXP</small>
+    <div class="panel-title section-title">DRUŻYNA <span id="playerCount">1/4</span></div>
+    <div id="teamList" class="team-list"></div>
+  </aside>
+
+  <aside class="panel quest">
+    <div class="panel-title">AKTYWNY QUEST <span class="quest-dot"></span></div>
+    <h2 id="questTitle">Witaj w pracy</h2>
+    <p id="questObjective">Porozmawiaj z kierownikiem</p>
+    <div class="quest-hint">Podejdź do oznaczonego celu i naciśnij <kbd>E</kbd>.</div>
+    <div class="quest-progress" id="questProgress">ETAP 1 / 3</div>
+  </aside>
+
+  <div class="bottom-left panel controls">
+    <strong>STEROWANIE</strong>
+    <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> poruszanie</div>
+    <div><kbd>E</kbd> interakcja</div>
+    <div><kbd>I</kbd> ekwipunek</div>
+  </div>
+
+  <div class="bottom-right panel inventory">
+    <div class="panel-title">EKWIPUNEK</div>
+    <div id="inventoryItems">Pusty</div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <div id="joinModal" class="modal">
+    <div class="modal-card">
+      <div class="brand large"><span class="brand-mark">LM</span><div><strong>LEROY MERLIN RPG</strong><small>Wspólna zmiana właśnie się zaczyna</small></div></div>
+      <label for="nameInput">Jak ma nazywać się Twoja postać?</label>
+      <input id="nameInput" maxlength="18" value="Pracownik" autocomplete="off">
+      <button id="joinButton">WEJDŹ DO MARKETU</button>
+      <p>Dołączasz do sesji online. Maksymalnie 4 graczy.</p>
+    </div>
+  </div>
+  <script type="module" src="/game.js"></script>
+</body>
+</html>
