@@ -1,0 +1,53 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+:root{font-family:Inter,system-ui,sans-serif;color:#f5f7f8;background:#111820;font-synthesis:none}
+*{box-sizing:border-box}
+html,body,#game{margin:0;width:100%;height:100%;overflow:hidden}
+body{background:#172129}
+#game{position:fixed;inset:0}
+canvas{display:block;width:100%;height:100%}
+.topbar{position:fixed;z-index:3;top:0;left:0;right:0;height:76px;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(180deg,rgba(10,17,22,.92),rgba(10,17,22,.2));pointer-events:none}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-mark{width:42px;height:42px;border-radius:12px;background:#78b82a;color:#10200c;display:grid;place-items:center;font-weight:900;letter-spacing:-1px}
+.brand strong{display:block;font-size:14px;letter-spacing:.08em}
+.brand small{display:block;color:#aab7bf;font-size:10px;margin-top:3px;letter-spacing:.12em}
+.connection{display:flex;align-items:center;gap:9px;font-size:12px;color:#cbd5da}
+.connection i{width:8px;height:8px;border-radius:50%;background:#e2a53a;box-shadow:0 0 12px currentColor}
+.connection.online i{background:#79c34b}
+.panel{position:fixed;z-index:2;background:rgba(13,22,28,.88);border:1px solid rgba(255,255,255,.12);box-shadow:0 12px 40px rgba(0,0,0,.24);backdrop-filter:blur(12px);border-radius:14px}
+.profile{top:92px;left:20px;width:250px;padding:16px}
+.quest{top:92px;right:20px;width:290px;padding:17px}
+.panel-title{font-size:10px;font-weight:800;letter-spacing:.14em;color:#9eabb2;display:flex;justify-content:space-between;align-items:center}
+.profile-row{display:flex;gap:11px;align-items:center;margin:15px 0 12px}
+.avatar{width:42px;height:42px;border-radius:12px;background:#2878c8;display:grid;place-items:center;font-weight:800;font-size:18px}
+.profile-row strong{display:block;font-size:13px}
+.profile-row small{color:#9eabb2;font-size:11px;display:block;margin-top:4px}
+.xp-track{height:6px;border-radius:10px;background:#34434c;overflow:hidden}
+.xp-track div{height:100%;width:0;background:#9bd04a;transition:width .2s}
+#xpText{display:block;color:#9eabb2;font-size:10px;margin-top:6px}
+.section-title{margin-top:19px}
+.team-list{display:grid;gap:8px;margin-top:10px}
+.team-member{display:flex;align-items:center;gap:8px;font-size:11px;color:#dce4e8}
+.team-dot{width:8px;height:8px;border-radius:50%}
+.quest-dot{width:7px;height:7px;border-radius:50%;background:#a6d94d;box-shadow:0 0 10px #a6d94d}
+.quest h2{font-size:18px;margin:17px 0 7px}
+.quest p{font-size:12px;color:#c2cdd2;line-height:1.55;margin:0}
+.quest-hint{margin-top:15px;padding:10px;border-radius:8px;background:rgba(255,255,255,.06);font-size:10px;color:#aebbc1;line-height:1.5}
+.quest-progress{margin-top:12px;font-size:9px;letter-spacing:.13em;color:#a6d94d;font-weight:800}
+kbd{font:700 10px Inter,sans-serif;color:#eaf1f3;background:#33434d;border:1px solid #53636c;border-radius:4px;padding:3px 6px}
+.controls{left:20px;bottom:20px;padding:12px 14px;display:grid;gap:8px;font-size:10px;color:#b7c3c9}
+.controls strong{font-size:9px;letter-spacing:.13em;color:#e7edef}
+.controls div{display:flex;align-items:center;gap:4px}
+.inventory{right:20px;bottom:20px;width:220px;padding:13px 15px}
+#inventoryItems{font-size:11px;color:#c9d4d8;margin-top:10px;line-height:1.6}
+.toast{position:fixed;z-index:5;left:50%;bottom:105px;transform:translate(-50%,20px);padding:12px 18px;border-radius:10px;background:rgba(10,18,23,.94);border:1px solid rgba(255,255,255,.16);font-size:12px;opacity:0;transition:.25s;pointer-events:none;max-width:min(90vw,600px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.modal{position:fixed;z-index:10;inset:0;background:rgba(6,12,16,.76);display:grid;place-items:center;padding:20px}
+.modal-card{width:min(420px,100%);background:#17232b;border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:28px;box-shadow:0 30px 90px #0008}
+.brand.large{margin-bottom:28px}
+.brand.large .brand-mark{width:50px;height:50px}
+.modal-card label{display:block;font-size:11px;color:#b9c5ca;margin-bottom:8px}
+.modal-card input{width:100%;padding:13px;border-radius:8px;border:1px solid #43545e;background:#0d171d;color:white;font:inherit;outline:none}
+.modal-card button{width:100%;margin-top:13px;padding:14px;border:0;border-radius:8px;background:#8ac442;color:#17220d;font-weight:900;letter-spacing:.06em;cursor:pointer}
+.modal-card button:hover{background:#a0d65a}
+.modal-card p{font-size:10px;color:#8f9da4;text-align:center;margin:15px 0 0}
+@media(max-width:720px){.profile{top:82px;left:10px;width:190px;padding:12px}.quest{top:auto;bottom:116px;right:10px;width:210px;padding:12px}.quest h2{font-size:15px}.controls{left:10px;bottom:10px}.inventory{right:10px;bottom:10px;width:160px}.topbar{padding:10px 12px}.brand strong{font-size:11px}.connection{font-size:10px}}
