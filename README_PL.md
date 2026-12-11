@@ -1,61 +1,53 @@
-# Leroy Merlin RPG 0.1 – wersja przeglądarkowa
+# Leroy Merlin RPG 0.2 — przeglądarkowy prototyp 3D
 
-Izometryczne RPG 3D w przeglądarce, z serwerem Node.js i multiplayerem WebSocket (maks. 4 osoby).
+Wersja 0.2 przebudowuje market na hybrydową mapę: otwartą halę sprzedaży oraz osobne pokoje zaplecza. Kamera działa w trybie third-person (zza pleców postaci). Multiplayer WebSocket obsługuje maksymalnie 4 osoby.
 
-## Wymagania
-- Node.js 18 lub nowszy
-- Przeglądarka Chrome, Edge lub Firefox z WebGL
-- Dostęp do internetu dla modułu Three.js z CDN (jsDelivr)
-
-## Uruchomienie lokalne
-1. Rozpakuj archiwum.
-2. Otwórz terminal w katalogu projektu.
-3. Uruchom `npm install`.
-4. Uruchom `npm start`.
-5. Otwórz `http://localhost:3000`.
-
-## Uruchomienie na serwerze
-1. Skopiuj cały katalog na serwer z Node.js.
-2. W katalogu projektu wykonaj `npm install`.
-3. Ustaw zmienną `PORT` (domyślnie 3000).
-4. Uruchom `npm start` lub skonfiguruj usługę systemową / process manager.
-5. Skieruj domenę na aplikację i skonfiguruj reverse proxy z obsługą WebSocket.
-6. W produkcji używaj HTTPS/WSS.
-
-Przykładowy test zdrowia: `https://twoja-domena/health`.
-
-## Multiplayer
-- Serwer przyjmuje do 4 połączeń jednocześnie.
-- Gracze wchodzą pod tym samym adresem URL.
-- Stan graczy i wspólny postęp questów są rozsyłane przez WebSocket.
-- Serwer utrzymuje pozycje i weryfikuje odległość od obiektów interaktywnych.
+## Nowy układ sklepu
+- Otwarta hala: kuchnie, łazienki, glazura, oświetlenie, farby, dywany i kasy.
+- Osobne pomieszczenia zaplecza: reklamacje, montaże, projektowanie i magazyn.
+- Główna aleja łączy strefy.
+- Interaktywne stanowiska: podejdź do markera i naciśnij `E`.
 
 ## Sterowanie
-- WASD – poruszanie się
-- E – interakcja
-- I – podgląd ekwipunku
+- `W` — idź do przodu względem kierunku postaci.
+- `S` — idź do tyłu.
+- `A` / `D` — ruch w bok.
+- `E` — interakcja ze stanowiskiem.
+- `I` — podgląd ekwipunku.
+- Kamera automatycznie podąża za postacią z perspektywy third-person.
 
-## Zawartość 0.1
-- Izometryczna scena 3D w Three.js.
-- Market z regałami, produktami, punktem obsługi i wejściem do magazynu.
-- Postacie 3D generowane z prostych geometrii.
-- Dołączanie do sesji i lista drużyny.
-- 3 questy demonstracyjne.
-- EXP, poziomy i wspólny ekwipunek questowy.
-- Interfejs HUD i komunikaty.
+## Uruchomienie lokalne
+Wymagany Node.js 18+.
 
-## Ograniczenia prototypu
-- Modele są proceduralnymi obiektami zastępczymi, nie finalnymi realistycznymi assetami.
-- Stan gry jest przechowywany w pamięci serwera; restart serwera resetuje kampanię.
-- Brak kont użytkowników i trwałych zapisów.
-- Ruch jest celowo prosty; przed większym wydaniem należy dodać kolizje postaci, predykcję i interpolację sieciową.
-- Three.js ładowany jest z CDN; można go później spakować lokalnie.
-- Nie zawiera jeszcze pełnego systemu klas, drzewka umiejętności, dialogów z wyborami ani craftingu.
+```bash
+npm install
+npm start
+```
+Otwórz `http://localhost:3000`. Test serwera: `http://localhost:3000/health`.
 
-## Następny etap 0.2
-- kolizje i pathfinding;
-- dialogi NPC z wyborami;
-- zapis świata i profili w SQLite;
-- indywidualny ekwipunek gracza;
-- osobne questy drużynowe i indywidualne;
-- bardziej szczegółowe modele i animacje.
+## Wdrożenie na Render
+- Typ usługi: Web Service
+- Runtime: Node
+- Build Command: `npm install`
+- Start Command: `npm start`
+- Root Directory: puste (package.json i server.js muszą być w katalogu głównym repozytorium)
+
+Po aktualizacji plików w GitHubie Render może automatycznie wykonać kolejny deploy.
+
+## Multiplayer
+Wszyscy gracze otwierają ten sam adres. Serwer synchronizuje pozycje, kierunek postaci, poziomy, EXP i wspólny postęp zadań. Maksymalnie 4 osoby.
+
+## Ograniczenia prototypu 0.2
+- Geometria działów i ekspozycji jest generowana z prostych brył Three.js — to szarybox/prototyp, nie finalne realistyczne modele.
+- Kamera third-person podąża automatycznie; nie ma jeszcze swobodnego obracania myszą.
+- Kolizje postaci z wyposażeniem i ścianami nie są jeszcze pełne; serwer ogranicza ruch do granic mapy.
+- Stan świata jest przechowywany w RAM i resetuje się po restarcie serwera.
+- Brak trwałych kont, zapisów, animacji pracy i zaawansowanego pathfindingu NPC.
+- Three.js jest ładowany z CDN jsDelivr.
+
+## Co dalej — wersja 0.3
+1. Kolizje z regałami, ścianami i ladami.
+2. Sterowanie kamerą myszą oraz płynniejsze animacje postaci.
+3. NPC klienci i pracownicy z dialogami.
+4. Questy przypisane do konkretnych działów.
+5. Zapisy profili i świata w bazie danych.

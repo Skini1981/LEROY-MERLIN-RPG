@@ -10,7 +10,7 @@ const TICK_MS = 50;
 
 const app = express();
 app.use(express.static(path.join(__dirname, "public")));
-app.get("/health", (_req, res) => res.json({ ok: true, game: "Leroy Merlin RPG", version: "0.1.0" }));
+app.get("/health", (_req, res) => res.json({ ok: true, game: "Leroy Merlin RPG", version: "0.2.0" }));
 
 const server = http.createServer(app);
 const wss = new WebSocket.Server({ server });
@@ -35,7 +35,7 @@ function activeQuest() {
 function publicState() {
   return {
     players: [...players.values()].map(p => ({
-      id: p.id, name: p.name, x: p.x, z: p.z, color: p.color,
+      id: p.id, name: p.name, x: p.x, z: p.z, yaw: p.yaw, color: p.color,
       level: p.level, xp: p.xp
     })),
     world: {
@@ -77,7 +77,7 @@ wss.on("connection", (ws) => {
   const id = crypto.randomUUID();
   const palette = ["#2878c8", "#d56b32", "#39966a", "#8b62b8"];
   const color = palette[players.size % palette.length];
-  const player = { id, name: "Pracownik", x: -3 + players.size * 1.4, z: 3, color, xp: 0, level: 1 };
+  const player = { id, name: "Pracownik", x: -1 + players.size * 0.8, z: 11, yaw: Math.PI, color, xp: 0, level: 1 };
   players.set(id, player);
   ws.playerId = id;
   send(ws, "welcome", { id, state: publicState() });
@@ -100,22 +100,45 @@ wss.on("connection", (ws) => {
       const dx = Math.max(-1, Math.min(1, Number(msg.data?.x) || 0));
       const dz = Math.max(-1, Math.min(1, Number(msg.data?.z) || 0));
       const len = Math.hypot(dx, dz) || 1;
-      const speed = 0.22;
-      p.x = Math.max(-11.5, Math.min(11.5, p.x + (dx / len) * speed));
-      p.z = Math.max(-8.5, Math.min(8.5, p.z + (dz / len) * speed));
-      send(ws, "self", { x: p.x, z: p.z });
+      const speed = 0.19;
+      p.x = Math.max(-18.5, Math.min(18.5, p.x + (dx / len) * speed));
+      p.z = Math.max(-13.5, Math.min(13.5, p.z + (dz / len) * speed));
+      if (Number.isFinite(Number(msg.data?.yaw))) p.yaw = Number(msg.data.yaw);
+      send(ws, "self", { x: p.x, z: p.z, yaw: p.yaw });
     }
 
     if (msg.type === "interact") {
       const target = String(msg.data?.target || "");
       const targets = {
-        manager: { x: 8, z: 3.7, stage: 0, text: "Kierownik: Witaj na pokładzie! Teraz znajdź paczkę płytek." },
-        tiles: { x: -9.4, z: -6.5, stage: 1, text: "Odebrano paczkę płytek. Zadanie wykonane!" },
-        repair: { x: 5, z: -6.5, stage: 2, text: "Regał naprawiony! Dobra robota zespołowa." }
+        manager: { x: -7, z: -9.6, stage: 0, text: "Kierownik: Witaj na zmianie! Zapoznaj się z działami i odbierz pierwsze zadanie." },
+        tiles: { x: 3, z: -4.1, stage: 1, text: "Odebrano próbkę płytek. Zadanie wykonane!" },
+        repair: { x: 8, z: 1, stage: 2, text: "Regał naprawiony! Dobra robota zespołowa." }
+      };
+      const departments = {
+        complaints: "Reklamacje: przyjmij zgłoszenie klienta i sprawdź dokument zakupu.",
+        installations: "Montaże: sprawdź harmonogram ekip i status zleceń.",
+        design: "Projektowanie: przygotuj projekt pomieszczenia i dobierz materiały.",
+        kitchen: "Kuchnie: klient potrzebuje pomocy w skompletowaniu zabudowy.",
+        bathroom: "Łazienki: dobierz ceramikę i armaturę do projektu.",
+        lighting: "Oświetlenie: pomóż dobrać lampy do pomieszczenia.",
+        paint: "Farby: dobierz kolor i oblicz potrzebną ilość farby.",
+        rugs: "Dywany: sprawdź rozmiar i przygotuj wycenę.",
+        checkout: "Kasy: kolejka jest opanowana. Możesz przejść do kolejnego działu."
       };
       const t = targets[target];
-      if (!t || t.stage !== world.questStage || distance(p, t) > 2.8) {
-        send(ws, "notice", { message: "Podejdź bliżej właściwego obiektu lub sprawdź aktywny quest." });
+      if (departments[target]) {
+        const positions = {
+          complaints: [-14,-9.4], installations: [-6,-9.4], design: [3,-9.4],
+          kitchen: [-13,-4.1], bathroom: [-5,-4.1], lighting: [12,-4.1],
+          paint: [-12,7], rugs: [12,7], checkout: [0,10.8]
+        };
+        const [x,z] = positions[target];
+        if (distance(p,{x,z}) > 3.0) { send(ws,"notice",{message:"Podejdź bliżej stanowiska."}); return; }
+        send(ws,"notice",{message:departments[target]});
+        return;
+      }
+      if (!t || t.stage !== world.questStage || distance(p, t) > 3.0) {
+        send(ws, "notice", { message: "Podejdź bliżej właściwego stanowiska lub sprawdź aktywny quest." });
         return;
       }
       world.questCompleted.push(target);
@@ -123,7 +146,7 @@ wss.on("connection", (ws) => {
       const completed = QUESTS[t.stage];
       p.xp += completed.reward;
       p.level = Math.min(30, 1 + Math.floor(p.xp / 300));
-      if (target === "tiles") world.items["Paczka płytek"] = (world.items["Paczka płytek"] || 0) + 1;
+      if (target === "tiles") world.items["Próbka płytek"] = (world.items["Próbka płytek"] || 0) + 1;
       if (target === "repair") world.repaired = true;
       broadcast("notice", { message: `${p.name}: ${t.text} (+${completed.reward} EXP)` });
       broadcastState();
@@ -140,10 +163,10 @@ wss.on("connection", (ws) => {
 
 setInterval(() => {
   broadcast("players", [...players.values()].map(p => ({
-    id: p.id, name: p.name, x: p.x, z: p.z, color: p.color, level: p.level, xp: p.xp
+    id: p.id, name: p.name, x: p.x, z: p.z, yaw: p.yaw, color: p.color, level: p.level, xp: p.xp
   })));
 }, TICK_MS);
 
 server.listen(PORT, "0.0.0.0", () => {
-  console.log(`Leroy Merlin RPG 0.1 działa na http://localhost:${PORT}`);
+  console.log(`Leroy Merlin RPG 0.2 działa na http://localhost:${PORT}`);
 });
