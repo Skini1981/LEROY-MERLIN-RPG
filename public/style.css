@@ -51,3 +51,8 @@ kbd{font:700 10px Inter,sans-serif;color:#eaf1f3;background:#33434d;border:1px s
 .modal-card button:hover{background:#a0d65a}
 .modal-card p{font-size:10px;color:#8f9da4;text-align:center;margin:15px 0 0}
 @media(max-width:720px){.profile{top:82px;left:10px;width:190px;padding:12px}.quest{top:auto;bottom:116px;right:10px;width:210px;padding:12px}.quest h2{font-size:15px}.controls{left:10px;bottom:10px}.inventory{right:10px;bottom:10px;width:160px}.topbar{padding:10px 12px}.brand strong{font-size:11px}.connection{font-size:10px}}
+
+/* 0.2 — HUD dopasowany do większej mapy i kamery zza pleców */
+.controls{max-width:290px}
+.controls div{flex-wrap:wrap}
+@media(max-width:720px){.controls{max-width:180px}.controls div:nth-child(3){display:none}}
